@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite'
 import { geaPlugin } from '@geajs/vite-plugin'
 import { twd, removeMockServiceWorker } from 'twd-js/vite-plugin'
+import istanbul from 'vite-plugin-istanbul'
+
+// Only CI is read here, so this avoids adding @types/node to the project.
+declare const process: { env: { CI?: string } }
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,6 +16,13 @@ export default defineConfig({
       pace: true,
     }),
     removeMockServiceWorker(),
+    istanbul({
+      include: 'src/*',
+      exclude: ['node_modules', '**/*.twd.test.{ts,tsx}', '**/twd-tests/**'],
+      requireEnv: !process.env.CI,
+      extension: ['.ts', '.tsx'],
+      checkProd: false, // keeps coverage on with NODE_ENV=production, which dev:ci sets
+    }),
   ],
   build: {
     modulePreload: { polyfill: false },
