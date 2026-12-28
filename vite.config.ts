@@ -24,6 +24,12 @@ export default defineConfig({
       checkProd: false, // keeps coverage on with NODE_ENV=production, which dev:ci sets
     }),
   ],
+  // Gea's compiler injects this import, so Vite's scan misses it. Found late, it
+  // makes a cold dev server (CI) reload the page while TWD's service worker
+  // starts, and the worker then never controls the page.
+  optimizeDeps: {
+    include: ['@geajs/core/compiler-runtime'],
+  },
   build: {
     modulePreload: { polyfill: false },
   },
