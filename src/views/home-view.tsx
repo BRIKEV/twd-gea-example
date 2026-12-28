@@ -10,9 +10,9 @@ export default class HomeView extends Component {
   template() {
     return (
       <div class="home">
-        <h1 class="home-title" data-testid="welcome-title">Welcome to TWD</h1>
+        <h1 class="home-title accent" data-testid="welcome-title">Welcome to TWD</h1>
         <p class="lead">
-          Test Web Dev, in-browser testing for Vite apps, running inside a Gea app.
+          Test While Developing: in-browser testing for Vite apps, running inside a Gea app.
         </p>
         <p>
           Get started by reading the{' '}

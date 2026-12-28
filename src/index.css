@@ -1,7 +1,21 @@
+/* Look and feel inspired by https://geajs.com */
 :root {
-  color: #111827;
-  background: #f9fafb;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
+  --cyan: #00e5ff;
+  --magenta: #e91eff;
+  --pink: #ff2d95;
+  --space: #0a0a1a;
+  --nebula: #1a0a2e;
+  --star: #c8b6ff;
+  --text: #e0dff5;
+  --text-dim: #aaa6cf;
+  --line: rgba(0, 229, 255, 0.16);
+  --brand-gradient: linear-gradient(90deg, var(--cyan), var(--magenta));
+  --display: 'Audiowide', sans-serif;
+
+  color: var(--text);
+  background: var(--space);
+  color-scheme: dark;
+  font-family: 'Exo 2', system-ui, sans-serif;
   line-height: 1.5;
 }
 
@@ -18,15 +32,35 @@ a {
   text-decoration: none;
 }
 
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* Starfield: a repeating tile of small dots over two soft nebula glows. */
 .page {
   min-height: 100vh;
+  background-color: var(--space);
+  background-image:
+    radial-gradient(1.5px 1.5px at 40px 60px, var(--cyan), transparent),
+    radial-gradient(1px 1px at 130px 220px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 210px 110px, var(--star), transparent),
+    radial-gradient(1px 1px at 290px 310px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 340px 40px, var(--magenta), transparent),
+    radial-gradient(1px 1px at 80px 350px, var(--star), transparent),
+    radial-gradient(circle at 15% 0%, rgba(0, 229, 255, 0.1), transparent 45%),
+    radial-gradient(circle at 90% 30%, rgba(233, 30, 255, 0.12), transparent 45%);
+  background-size: 380px 380px, 380px 380px, 380px 380px, 380px 380px, 380px 380px, 380px 380px,
+    100% 100%, 100% 100%;
 }
 
 .header {
-  border-bottom: 1px solid #e5e7eb;
-  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+  background: rgba(10, 10, 26, 0.85);
+  backdrop-filter: blur(10px);
   position: sticky;
   top: 0;
+  z-index: 10;
 }
 
 .header-inner {
@@ -34,24 +68,44 @@ a {
   margin: 0 auto;
   padding: 1rem;
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
   align-items: center;
   justify-content: space-between;
 }
 
+.brand,
+.accent {
+  background: var(--brand-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
 .brand {
+  font-family: var(--display);
   font-size: 1.25rem;
-  font-weight: 600;
 }
 
 .nav {
   display: flex;
-  gap: 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+  gap: 1.5rem;
+  font-weight: 600;
 }
 
-.nav a:hover {
-  color: #2563eb;
+.nav a {
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.nav a:hover,
+.nav a.active {
+  color: var(--cyan);
+}
+
+.nav a.active {
+  border-color: var(--cyan);
 }
 
 .main {
@@ -60,43 +114,67 @@ a {
   padding: 2.5rem 1rem;
 }
 
-.home {
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.home,
+.about {
   text-align: center;
-  max-width: 42rem;
+  max-width: 44rem;
   margin: 3rem auto;
 }
 
+.home a {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.home a:hover {
+  text-decoration: underline;
+}
+
 .home-title {
-  font-size: 3.5rem;
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
   margin: 0 0 1rem;
 }
 
 .lead {
   font-size: 1.25rem;
-  color: #4b5563;
+  color: var(--text-dim);
 }
 
-.todos {
-  max-width: 42rem;
-  margin: 0 auto;
+.home .button {
+  margin-top: 1rem;
 }
 
 .todos-title {
   font-size: 2.25rem;
-  margin: 0 0 2rem;
+  margin: 0 0 1.5rem;
+}
+
+.todos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
 }
 
 .card {
-  background: #ffffff;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
-  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.06), rgba(233, 30, 255, 0.07));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
 }
 
 .card h2,
 .list h2 {
-  margin-top: 0;
-  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
 }
 
 .form {
@@ -108,50 +186,77 @@ a {
 .field label {
   display: block;
   font-size: 0.875rem;
-  font-weight: 500;
-  color: #374151;
+  font-weight: 600;
+  color: var(--star);
   margin-bottom: 0.25rem;
 }
 
 .field input,
 .field textarea {
   width: 100%;
-  padding: 0.5rem 1rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
+  padding: 0.6rem 1rem;
+  color: var(--text);
+  background: rgba(10, 10, 26, 0.7);
+  border: 1px solid rgba(200, 182, 255, 0.3);
+  border-radius: 6px;
   font: inherit;
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.2);
 }
 
 .button {
-  background: #2563eb;
-  color: #ffffff;
+  background: linear-gradient(135deg, #0094b8, #a313c4);
+  color: #fff;
   border: 0;
-  border-radius: 0.5rem;
-  font: inherit;
-  font-weight: 600;
-  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  padding: 0.8rem 1.6rem;
   cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.button:hover {
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.45);
+  transform: translateY(-1px);
 }
 
 .button-block {
   width: 100%;
-  padding: 0.5rem 1rem;
 }
 
 .button-danger {
-  background: #dc2626;
-  padding: 0.25rem 0.75rem;
+  background: transparent;
+  border: 1px solid var(--pink);
+  color: #ff8cc4;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.button-danger:hover {
+  box-shadow: 0 0 16px rgba(255, 45, 149, 0.45);
 }
 
 .list {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin-top: 2rem;
+}
+
+.list > h2 {
+  margin: 0;
 }
 
 .todo-head {
   display: flex;
+  gap: 0.75rem;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 0.5rem;
@@ -159,20 +264,31 @@ a {
 
 .todo-head h3 {
   margin: 0;
-  font-size: 1.125rem;
+  flex: 1;
+  font-size: 1.05rem;
+  color: var(--cyan);
 }
 
 .todo-description {
-  color: #4b5563;
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.5rem;
 }
 
 .todo-date,
 .muted {
-  color: #6b7280;
+  color: var(--text-dim);
   font-size: 0.875rem;
+  margin: 0;
 }
 
 .center {
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -1,4 +1,7 @@
 import App from './app'
+import '@fontsource/audiowide/latin-400.css'
+import '@fontsource/exo-2/latin-400.css'
+import '@fontsource/exo-2/latin-600.css'
 import './index.css'
 
 const root = document.getElementById('app')
