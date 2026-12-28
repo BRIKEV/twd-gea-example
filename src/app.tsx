@@ -9,7 +9,7 @@ export default class App extends Component {
           <div class="header-inner">
             <div class="brand">TWD Gea Example</div>
             <nav class="nav">
-              <Link to="/">Home</Link>
+              <Link to="/" exact>Home</Link>
               <Link to="/about">About</Link>
               <Link to="/todos">Todos</Link>
             </nav>
