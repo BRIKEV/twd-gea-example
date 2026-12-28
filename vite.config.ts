@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import { geaPlugin } from '@geajs/vite-plugin'
-import { twd } from 'twd-js/vite-plugin'
+import { twd, removeMockServiceWorker } from 'twd-js/vite-plugin'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -8,7 +8,10 @@ export default defineConfig({
     geaPlugin(),
     twd({
       testFilePattern: '/**/*.twd.test.ts',
+      search: true,
+      pace: true,
     }),
+    removeMockServiceWorker(),
   ],
   build: {
     modulePreload: { polyfill: false },
