@@ -146,6 +146,7 @@ h3 {
 .lead {
   font-size: 1.25rem;
   color: var(--text-dim);
+  text-wrap: balance;
 }
 
 .home .button {
@@ -282,6 +283,243 @@ h3 {
 
 .center {
   text-align: center;
+}
+
+/* Mission control: progress ring, rocket track, filters and celebration. */
+@property --progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.mission {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.1), rgba(26, 10, 46, 0.9) 50%, rgba(233, 30, 255, 0.14));
+}
+
+.mission-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.mission h2 {
+  display: inline-block;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.mission-count {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.mission-ring,
+.mission-track {
+  transition: --progress 0.9s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.mission-ring {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #120c26 78%, transparent 80%),
+    conic-gradient(var(--cyan), var(--magenta) calc(var(--progress) * 1%), rgba(200, 182, 255, 0.15) 0);
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.25);
+}
+
+.mission-percent {
+  font-family: var(--display);
+  font-size: 1.4rem;
+}
+
+.mission-filters {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mission-filter {
+  padding: 0.3rem 0.9rem;
+  border: 1px solid rgba(200, 182, 255, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.mission-filter:hover {
+  border-color: var(--cyan);
+}
+
+.mission-filter[aria-pressed='true'] {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: var(--space);
+}
+
+.mission-track {
+  position: relative;
+  height: 6px;
+  margin: 2rem 3rem 1rem 0.75rem;
+  border-radius: 3px;
+  background: rgba(200, 182, 255, 0.15);
+}
+
+.mission-trail {
+  width: calc(var(--progress) * 1%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-gradient);
+  box-shadow: 0 0 16px rgba(233, 30, 255, 0.7);
+}
+
+.mission-rocket,
+.mission-planet {
+  position: absolute;
+  top: 50%;
+  line-height: 1;
+}
+
+.mission-rocket {
+  left: calc(var(--progress) * 1%);
+  font-size: 1.9rem;
+  transform: translate(-50%, -50%) rotate(45deg);
+  filter: drop-shadow(0 0 8px var(--cyan));
+}
+
+.mission-planet {
+  right: -3rem;
+  font-size: 2.1rem;
+  transform: translateY(-50%);
+}
+
+.mission-error {
+  margin: 0;
+  color: #ff8cc4;
+  font-weight: 600;
+}
+
+.mission-complete {
+  position: relative;
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  text-align: center;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.2), rgba(233, 30, 255, 0.25));
+  box-shadow: 0 0 32px rgba(233, 30, 255, 0.35);
+  animation: mission-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.mission-complete strong {
+  font-family: var(--display);
+  font-weight: 400;
+}
+
+/* One dot whose shadows are the sparks; scaling it up spreads them out. */
+.mission-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    225px 0px 0 0 var(--cyan),
+    150px 23px 0 0 var(--magenta),
+    182px 62px 0 0 var(--star),
+    93px 59px 0 0 var(--pink),
+    70px 100px 0 0 #fff,
+    0px 74px 0 0 var(--cyan),
+    -70px 100px 0 0 var(--magenta),
+    -93px 59px 0 0 var(--star),
+    -182px 62px 0 0 var(--pink),
+    -150px 23px 0 0 #fff,
+    -225px 0px 0 0 var(--cyan),
+    -150px -23px 0 0 var(--magenta),
+    -182px -62px 0 0 var(--star),
+    -93px -59px 0 0 var(--pink),
+    -70px -100px 0 0 #fff,
+    0px -74px 0 0 var(--cyan),
+    70px -100px 0 0 var(--magenta),
+    93px -59px 0 0 var(--star),
+    182px -62px 0 0 var(--pink),
+    150px -23px 0 0 #fff;
+  animation: mission-burst 1.4s ease-out 2;
+}
+
+@keyframes mission-pop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes mission-burst {
+  0% {
+    transform: scale(0.1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.todo {
+  transition: opacity 0.3s, border-color 0.3s;
+}
+
+.todo-done {
+  border-color: rgba(233, 30, 255, 0.4);
+}
+
+.todo-done h3 {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.todo-check {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--space);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.todo-check:hover {
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+}
+
+.todo-check[aria-checked='true'] {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--cyan), var(--magenta));
+}
+
+.todo-check[aria-checked='true']::before {
+  content: '✓';
 }
 
 @media (prefers-reduced-motion: reduce) {

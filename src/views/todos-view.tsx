@@ -1,4 +1,5 @@
 import { Component } from '@geajs/core'
+import MissionControl from '../components/mission-control'
 import todoStore from '../todo-store'
 
 export default class TodosView extends Component {
@@ -10,6 +11,8 @@ export default class TodosView extends Component {
     return (
       <div class="todos">
         <h1 class="todos-title">My Todos</h1>
+
+        <MissionControl />
 
         <div class="todos-grid">
           <div class="card">
@@ -64,9 +67,17 @@ export default class TodosView extends Component {
               </div>
             ) : (
               <div class="list">
-                {todoStore.todos.map((todo) => (
-                  <div class="card" key={todo.id}>
+                {todoStore.visibleTodos.map((todo) => (
+                  <div class={todo.done ? 'card todo todo-done' : 'card todo'} key={todo.id}>
                     <div class="todo-head">
+                      <button
+                        type="button"
+                        role="checkbox"
+                        class="todo-check"
+                        aria-checked={todo.done ? 'true' : 'false'}
+                        aria-label={`Complete ${todo.title}`}
+                        click={() => todoStore.toggleTodo(todo.id)}
+                      ></button>
                       <h3>{todo.title}</h3>
                       <button class="button button-danger" click={() => todoStore.deleteTodo(todo.id)}>
                         Delete

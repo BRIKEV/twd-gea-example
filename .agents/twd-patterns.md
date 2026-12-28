@@ -64,6 +64,8 @@ beforeEach(() => {
   Object.assign(todoStore, {
     todos: [],
     isLoading: false,
+    filter: "all",
+    error: "",
     title: "",
     description: "",
     date: "",
