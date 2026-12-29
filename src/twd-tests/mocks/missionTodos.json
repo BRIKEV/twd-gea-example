@@ -1,0 +1,23 @@
+[
+  {
+    "id": "1",
+    "title": "Fuel the rocket",
+    "description": "Fill both tanks before the countdown",
+    "date": "2027-01-10",
+    "done": true
+  },
+  {
+    "id": "2",
+    "title": "Plot the course",
+    "description": "Take the scenic route around Saturn",
+    "date": "2027-01-12",
+    "done": false
+  },
+  {
+    "id": "3",
+    "title": "Start the countdown",
+    "description": "Ten, nine, eight...",
+    "date": "2027-01-15",
+    "done": false
+  }
+]

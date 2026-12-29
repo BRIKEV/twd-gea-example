@@ -2,7 +2,7 @@
 
 A small todo app built with [Gea](https://geajs.com/) and tested with [TWD (Test While Developing)](https://twd.dev/). Use it to see what TWD gives you, one step at a time.
 
-![TWD sidebar running in-browser tests in a Gea todo app: a test fills in the form and creates a todo, and then all the tests run](docs/twd-sidebar.gif)
+![TWD sidebar running in-browser tests in a Gea todo app: the rocket reaches the planet as todos are completed, and then all the tests run](docs/twd-sidebar.gif)
 
 Those are real tests, clicking through the real app in the browser. No backend is running: TWD mocks every request.
 
@@ -35,7 +35,7 @@ In the sidebar:
 - Set **Speed** to 300 or 600 ms to follow each step.
 - Click through the log of a test to see every query, event and assertion.
 
-Now edit [`src/twd-tests/todoList.twd.test.ts`](src/twd-tests/todoList.twd.test.ts) and save. The page reloads with your change, ready to run again.
+Now edit [`src/twd-tests/missionControl.twd.test.ts`](src/twd-tests/missionControl.twd.test.ts) and save. The page reloads with your change, ready to run again.
 
 All it takes is one plugin in [`vite.config.ts`](vite.config.ts), and it only runs in the dev server:
 
@@ -49,37 +49,38 @@ twd({
 
 ## 2. Read a test
 
-Most tests have three parts: mock, act and check. This is a shorter version of one in `todoList.twd.test.ts`:
+Most tests have three parts: mock, act and check. This is a shorter version of the test in the GIF:
 
 ```ts
-it("should delete a todo", async () => {
+it("should complete a todo", async () => {
   // 1. Mock the API, always before the visit
   await twd.mockRequest("getTodoList", {
     method: "GET",
     url: "/api/todos",
-    response: todoListMock,
+    response: missionTodos,
     status: 200,
   });
-  await twd.mockRequest("deleteTodo", {
-    method: "DELETE",
-    url: "/api/todos/1",
-    response: null,
-    status: 204,
+  await twd.mockRequest("completeCourse", {
+    method: "PATCH",
+    url: "/api/todos/2",
+    response: { ...course, done: true },
+    status: 200,
   });
 
   // 2. Use the page as a person would
   await twd.visit("/todos");
-  const deleteButtons = await screenDom.findAllByRole("button", { name: "Delete" });
-  await userEvent.click(deleteButtons[0]);
+  await userEvent.click(await screenDom.findByRole("checkbox", { name: "Complete Plot the course" }));
 
-  // 3. Check what happened
-  await twd.waitForRequest("deleteTodo");
+  // 3. Check what was sent and what is on screen
+  const rule = await twd.waitForRequest("completeCourse");
+  expect(rule.request).to.deep.equal({ done: true });
+  await screenDom.findByText("2 of 3 todos complete");
 });
 ```
 
 The queries come from [Testing Library](https://testing-library.com/docs/queries/about/), so they find elements by role, label or text.
 
-`twd.visit` does not reload the page, so the Gea store keeps its state between tests. If a test depends on a clean store, reset it in `beforeEach`: [`.agents/twd-patterns.md`](.agents/twd-patterns.md) has the code.
+`twd.visit` does not reload the page, so the Gea store keeps its state between tests. That is why `beforeEach` resets `todoStore`.
 
 More: [writing tests](https://twd.dev/writing-tests) and [API mocking](https://twd.dev/api-mocking).
 
@@ -95,7 +96,7 @@ Some useful options:
 
 ```sh
 # Only the tests whose name matches
-npx twd-cli run --test "create a todo"
+npx twd-cli run --test "fly the rocket"
 
 # Look for flaky tests: slow down the CPU and repeat
 npx twd-cli run --cpu-throttle 6 --repeat 5
@@ -111,19 +112,19 @@ npm run lint:twd
 
 A mock can be wrong and the test still passes. To avoid that, `twd-cli` checks every mock against [`contracts/todos-3.0.json`](contracts/todos-3.0.json), the OpenAPI spec of the API.
 
-Try it. In [`src/twd-tests/mocks/todoList.json`](src/twd-tests/mocks/todoList.json), add a field to the first todo that the API does not have:
+Try it. In `missionControl.twd.test.ts`, change the response of the first `completeCourse` mock:
 
 ```diff
-  "id": "1",
-+ "rocket": true,
-  "title": "Learn TWD",
+- response: { ...course, done: true },
++ response: { ...course, done: "yes", rocket: true },
 ```
 
-Run `npm run test:ci` again. The tests still pass, but the run now fails:
+Run `npm run test:ci` again. The test itself still passes, but the run now fails:
 
 ```
-MOCK ✗ GET /todos (200) — mock "getTodoList"
-  → response[0].rocket: unexpected property "rocket"
+MOCK ✗ PATCH /todos/{id} (200) — mock "completeCourse"
+  → response.rocket: unexpected property "rocket"
+  → response.done: expected boolean, got string
 ```
 
 The setup is in [`twd.config.json`](twd.config.json):
@@ -139,7 +140,7 @@ The setup is in [`twd.config.json`](twd.config.json):
 ]
 ```
 
-You will also see warnings (⚠) for responses the spec does not describe, such as a 204 with no content. They don't fail the run.
+You will also see warnings (⚠) for responses the spec does not describe, such as a 500. They don't fail the run.
 
 More: [contract testing](https://twd.dev/contract-testing).
 
@@ -163,12 +164,12 @@ More: [coverage](https://twd.dev/coverage).
 ## 6. Video of a test
 
 ```sh
-npx twd-cli run --record --test "create a todo"
+npx twd-cli run --record --test "fly the rocket"
 ```
 
-This needs [ffmpeg](https://ffmpeg.org/) 8 or later. You get one clip per test in `.twd/report/recordings/`, without the sidebar.
+This needs [ffmpeg](https://ffmpeg.org/) 8 or later. You get one clip per test in `.twd/report/recordings/`, without the sidebar:
 
-To see it in a pull request, look at [#1](https://github.com/BRIKEV/twd-gea-example/pull/1): the workflow recorded its new tests and commented the link.
+![Recording of the test: two todos are completed, the rocket reaches the planet and a "Mission complete!" message appears](docs/mission-control.gif)
 
 The size and speed of the clips are under `record` in `twd.config.json`.
 
@@ -187,6 +188,7 @@ More: [recording](https://twd.dev/recording).
 contracts/               # OpenAPI spec the mocks are checked against
 src/
 ├── api/                 # API client
+├── components/          # Mission control: progress, filters and celebration
 ├── views/               # Home, About and Todos pages
 ├── todo-store.ts        # Gea store with the todos and the form
 ├── router.ts            # Gea router

@@ -9,6 +9,7 @@ export interface Todo {
   title: string
   description: string
   date: string
+  done?: boolean
 }
 
 export interface NewTodo {
@@ -29,4 +30,9 @@ export const createTodo = async (todo: NewTodo) => {
 
 export const deleteTodo = async (id: string) => {
   await api.delete(`/todos/${id}`)
+}
+
+export const setTodoDone = async (id: string, done: boolean) => {
+  const response = await api.patch<Todo>(`/todos/${id}`, { done })
+  return response.data
 }
